@@ -1,32 +1,43 @@
 const express = require('express');
 const { engine } = require('express-handlebars');
-const { Sequelize } = require('sequelize');
+const methodOverride = require('method-override');
+const sequelize = require('./src/config/database');
+const estudanteRoutes = require('./Routes/estudanteRoutes');
 
 const app = express();
+const port = process.env.PORT || 3000;
 
 
-app.engine('handlebars', engine());
+app.use(express.urlencoded({ extended: true })); 
+app.use(express.json()); 
+app.use(methodOverride('_method')); 
+
+
+app.engine('handlebars', engine({ 
+  defaultLayout: 'main',
+  runtimeOptions: {
+    allowProtoPropertiesByDefault: true,
+    allowProtoMethodsByDefault: true,
+  }
+}));
 app.set('view engine', 'handlebars');
+app.set('views', __dirname + '/views');
 
 
-const sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: './database.sqlite'
-});
+app.use(express.urlencoded({ extended: true }));
+app.use(methodOverride('_method'));
 
 
-app.get('/', (req, res) => {
-    res.send('Servidor Express funcionando com sucesso!');
-});
+app.use(estudanteRoutes);
 
 
-const PORT = 3000;
-app.listen(PORT, async () => {
-    try {
-        await sequelize.authenticate();
-        console.log('Conexão com o banco de dados estabelecida com sucesso.');
-        console.log(`Servidor rodando em http://localhost:${PORT}`);
-    } catch (error) {
-        console.error('Não foi possível conectar ao banco de dados:', error);
-    }
-});
+async function iniciar() {
+  try {
+    await sequelize.sync();
+    app.listen(port, () => console.log(`Servidor rodando em http://localhost:${port}`));
+  } catch (error) {
+    console.error('Erro ao iniciar o banco de dados:', error);
+  }
+}
+
+iniciar();

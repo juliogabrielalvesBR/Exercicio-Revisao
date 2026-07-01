@@ -1,0 +1,29 @@
+<h1>Lista de Estudantes</h1>
+<a href="/estudantes/create">Cadastrar Novo Estudante</a>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Idade</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each estudantes}}
+    <tr>
+      <td>{{this.id}}</td>
+      <td>{{this.nome}}</td>
+      <td>{{this.idade}}</td>
+      <td>
+        <a href="/estudantes/{{this.id}}/edit">Editar</a>
+        
+        <form action="/estudantes/{{this.id}}?_method=DELETE" method="POST" style="display:inline;">
+          <button type="submit" onclick="return confirm('Tem certeza?')">Deletar</button>
+        </form>
+      </td>
+    </tr>
+    {{/each}}
+  </tbody>
+</table>
